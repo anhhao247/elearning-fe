@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuthStore } from "@/store/useAuthStore"
+import { AuthService } from "@/lib/services/auth.service"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,9 +33,13 @@ export function UserNav() {
     )
   }
 
-  const handleLogout = () => {
-    clearAuth()
-    router.push("/login")
+    const handleLogout = async () => {
+    try {
+      await AuthService.logout()
+    } finally {
+      clearAuth()
+      router.push("/login")
+    }
   }
 
   const userInitials = user.firstName && user.lastName 

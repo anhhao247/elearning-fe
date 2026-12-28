@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/store/useAuthStore"
+import { AuthService } from "@/lib/services/auth.service"
 import { useSidebarStore } from "@/store/useSidebarStore"
 
 const menuItems = [
@@ -38,9 +39,13 @@ export function AdminSidebar() {
   const { user, clearAuth } = useAuthStore()
   const { isOpen, setIsOpen, toggleOpen, isCollapsed } = useSidebarStore()
 
-  const handleLogout = () => {
-    clearAuth()
-    router.push("/login")
+    const handleLogout = async () => {
+    try {
+      await AuthService.logout()
+    } finally {
+      clearAuth()
+      router.push("/login")
+    }
   }
 
   const SidebarContent = ({ collapsed = false }: { collapsed?: boolean }) => (

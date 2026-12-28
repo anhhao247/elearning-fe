@@ -1,5 +1,7 @@
 "use client"
 
+import { useAuthStore } from "@/store/useAuthStore"
+
 import { ColumnDef } from "@tanstack/react-table"
 import { StudentUser } from "@/lib/services/student-user.service"
 import { Badge } from "@/components/ui/badge"
@@ -93,6 +95,11 @@ export const studentUserColumns: ColumnDef<StudentUser>[] = [
       const user = row.original
       const meta = table.options.meta as any
       const isBanned = user.isBanned
+      const canBan = useAuthStore.getState().hasPermission("user:ban")
+
+      if (!canBan && !isBanned) {
+        return <span className="text-xs text-slate-400 italic">Chỉ xem</span>
+      }
 
       return (
         <DropdownMenu>
@@ -105,13 +112,15 @@ export const studentUserColumns: ColumnDef<StudentUser>[] = [
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Thao tác</DropdownMenuLabel>
             {!isBanned ? (
-              <DropdownMenuItem
-                onClick={() => meta?.onBan(user)}
-                className="text-orange-600 focus:text-orange-600"
-              >
-                <Lock className="mr-2 h-4 w-4" />
-                Khóa tài khoản
-              </DropdownMenuItem>
+              canBan && (
+                <DropdownMenuItem
+                  onClick={() => meta?.onBan(user)}
+                  className="text-orange-600 focus:text-orange-600"
+                >
+                  <Lock className="mr-2 h-4 w-4" />
+                  Khóa tài khoản
+                </DropdownMenuItem>
+              )
             ) : (
               <>
                 <DropdownMenuItem
@@ -120,13 +129,15 @@ export const studentUserColumns: ColumnDef<StudentUser>[] = [
                   <Info className="mr-2 h-4 w-4" />
                   Xem lý do khóa
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => meta?.onUnban(user.id)}
-                  className="text-emerald-600 focus:text-emerald-600"
-                >
-                  <Unlock className="mr-2 h-4 w-4" />
-                  Mở khóa tài khoản
-                </DropdownMenuItem>
+                {canBan && (
+                  <DropdownMenuItem
+                    onClick={() => meta?.onUnban(user.id)}
+                    className="text-emerald-600 focus:text-emerald-600"
+                  >
+                    <Unlock className="mr-2 h-4 w-4" />
+                    Mở khóa tài khoản
+                  </DropdownMenuItem>
+                )}
               </>
             )}
           </DropdownMenuContent>

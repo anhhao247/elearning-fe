@@ -155,10 +155,8 @@ export default function UsersPage() {
   const [viewBanReasonDialogOpen, setViewBanReasonDialogOpen] = useState(false)
   const [selectedUserForReason, setSelectedUserForReason] = useState<StudentUser | null>(null)
 
-  const isSuperAdmin = user?.role === "ADMIN" && (user?.adminRole === "SUPER_ADMIN" || user?.admin_role === "SUPER_ADMIN")
-  const isSupportAdmin = user?.role === "ADMIN" && (user?.adminRole === "SUPPORT_ADMIN" || user?.admin_role === "SUPPORT_ADMIN")
-  const isContentModerator = user?.role === "ADMIN" && (user?.adminRole === "CONTENT_MODERATOR" || user?.admin_role === "CONTENT_MODERATOR")
-  const canAccess = isSuperAdmin || isSupportAdmin || isContentModerator
+  const { hasPermission } = useAuthStore()
+  const canAccess = hasPermission("user:view")
 
   const { data, isLoading, isError, error } = useStudentUsers({
     page: pageIndex,
@@ -178,7 +176,7 @@ export default function UsersPage() {
         </div>
         <h1 className="text-2xl font-bold tracking-tight">Không có quyền truy cập</h1>
         <p className="text-muted-foreground max-w-md">
-          Chức năng này chỉ dành riêng cho tài khoản có vai trò SUPER_ADMIN, SUPPORT_ADMIN hoặc CONTENT_MODERATOR.
+          Chức năng này yêu cầu quyền user:view để xem danh sách người dùng.
         </p>
       </div>
     )
