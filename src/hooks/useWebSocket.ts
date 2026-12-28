@@ -9,6 +9,15 @@ import { toast } from "sonner"
 
 import { getMe } from "@/lib/services/user.service"
 
+const getWebSocketUrl = (): string => {
+  if (process.env.NEXT_PUBLIC_WS_URL) {
+    return process.env.NEXT_PUBLIC_WS_URL
+  }
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080/api"
+  const baseOrigin = apiBaseUrl.replace(/\/+$/, "").replace(/\/api$/, "")
+  return `${baseOrigin}/ws`
+}
+
 export const useWebSocket = () => {
   const { accessToken, user, _hasHydrated, setUser } = useAuthStore()
   const { addNotification } = useNotificationStore()
@@ -26,10 +35,10 @@ export const useWebSocket = () => {
     }
 
     isConnectingRef.current = true
+    const wsUrl = getWebSocketUrl()
 
     const client = new Client({
-      // SỬA LỖI: Sử dụng factory để khởi tạo SockJS
-      webSocketFactory: () => new SockJS("http://localhost:8080/ws"),
+      webSocketFactory: () => new SockJS(wsUrl),
       
       connectHeaders: {
         Authorization: `Bearer ${accessToken}`,
