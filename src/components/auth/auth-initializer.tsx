@@ -17,6 +17,10 @@ export function AuthInitializer() {
 
       // If token exists, fetch user data
       const token = useAuthStore.getState().accessToken
+      const hasUrlToken =
+        typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).has("token")
+
       if (token) {
         try {
           const userRes = await api.get("/users/me")
@@ -34,6 +38,9 @@ export function AuthInitializer() {
           useAuthStore.getState().clearAuth()
           toast.error("Phiên đăng nhập không còn hợp lệ")
         }
+      } else if (!hasUrlToken) {
+        // Xóa cookie auth_token (kể cả httpOnly cũ bị kẹt) nếu client store chưa đăng nhập để tránh middleware chặn /login
+        await fetch("/api/auth/clear-cookie", { method: "POST" }).catch(() => {})
       }
 
       useAuthStore.getState().setHasHydrated(true)

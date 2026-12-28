@@ -27,6 +27,9 @@ export const AuthService = {
     } catch {
       // Ignored if network fails or already unauthenticated
     }
+    if (typeof window !== "undefined") {
+      await fetch("/api/auth/clear-cookie", { method: "POST" }).catch(() => {});
+    }
   },
 
   getMe: async (): Promise<User> => {

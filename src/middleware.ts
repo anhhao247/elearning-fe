@@ -97,7 +97,13 @@ export function middleware(request: NextRequest) {
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   )
   if (isAuthRoute) {
-    if (isTokenValid) {
+    // Cho phép callback OAuth (/login?token=... hoặc /login?error=...) đi qua để client lưu token vào store
+    const isOAuthCallback =
+      pathname === "/login" &&
+      (request.nextUrl.searchParams.has("token") ||
+        request.nextUrl.searchParams.has("error"))
+
+    if (isTokenValid && !isOAuthCallback) {
       // Đã đăng nhập hợp lệ -> điều hướng về trang tương ứng với quyền
       const redirectUrl = request.nextUrl.searchParams.get("redirect")
       if (redirectUrl && redirectUrl.startsWith("/")) {

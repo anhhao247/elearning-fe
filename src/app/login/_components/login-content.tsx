@@ -185,7 +185,11 @@ function LoginContent() {
   }
 
   const handleGoogleLogin = () => {
-    window.location.href = "http://localhost:8080/oauth2/authorization/google"
+    const backendUrl = (
+      process.env.NEXT_PUBLIC_BACKEND_URL ||
+      (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080/api").replace(/\/api\/?$/, "")
+    ).replace(/\/+$/, "")
+    window.location.href = `${backendUrl}/oauth2/authorization/google`
   }
 
   return (

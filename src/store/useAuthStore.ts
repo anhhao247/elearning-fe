@@ -104,6 +104,7 @@ export const useAuthStore = create<AuthState>()(
       clearAuth: () => {
         if (typeof document !== "undefined") {
           document.cookie = "auth_token=; path=/; max-age=0; SameSite=Lax"
+          fetch("/api/auth/clear-cookie", { method: "POST" }).catch(() => {})
         }
         set({
           accessToken: null,
@@ -120,6 +121,9 @@ export const useAuthStore = create<AuthState>()(
         } catch (err) {
           console.warn("Logout request error:", err)
         } finally {
+          if (typeof window !== "undefined") {
+            await fetch("/api/auth/clear-cookie", { method: "POST" }).catch(() => {})
+          }
           get().clearAuth()
         }
       },
