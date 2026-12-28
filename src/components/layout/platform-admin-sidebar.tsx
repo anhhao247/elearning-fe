@@ -24,6 +24,7 @@ import {
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/store/useAuthStore"
+import { AuthService } from "@/lib/services/auth.service"
 
 const menuItems = [
   { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, access: "all" },
@@ -40,19 +41,27 @@ const menuItems = [
 export function PlatformAdminSidebar() {
   const pathname = usePathname()
   const router = useRouter()
-  const { clearAuth, user } = useAuthStore()
+  const { clearAuth, user, hasRole, hasPermission, hasAnyPermission } = useAuthStore()
   const [isOpen, setIsOpen] = useState(false)
 
-  const handleLogout = () => {
-    clearAuth()
-    router.push("/login")
+  const handleLogout = async () => {
+    try {
+      await AuthService.logout()
+    } finally {
+      clearAuth()
+      router.push("/login")
+    }
   }
 
   const SidebarContent = () => {
-    const isSuperAdmin = user?.role === "ADMIN" && (user?.adminRole === "SUPER_ADMIN" || user?.admin_role === "SUPER_ADMIN")
-    const isSupportAdmin = user?.role === "ADMIN" && (user?.adminRole === "SUPPORT_ADMIN" || user?.admin_role === "SUPPORT_ADMIN")
-    const isContentModerator = user?.role === "ADMIN" && (user?.adminRole === "CONTENT_MODERATOR" || user?.admin_role === "CONTENT_MODERATOR")
-    const isFinanceAdmin = user?.adminRole === "FINANCE_ADMIN" || user?.admin_role === "FINANCE_ADMIN"
+    const userRoles = Array.isArray(user?.roles) && user.roles.length > 0
+      ? user.roles
+      : (user?.role ? [user.role] : [])
+
+    const isSuperAdmin = userRoles.includes("SUPER_ADMIN") || user?.adminRole === "SUPER_ADMIN" || user?.admin_role === "SUPER_ADMIN"
+    const isSupportAdmin = userRoles.includes("SUPPORT_ADMIN") || user?.adminRole === "SUPPORT_ADMIN" || user?.admin_role === "SUPPORT_ADMIN"
+    const isContentModerator = userRoles.includes("CONTENT_MODERATOR") || user?.adminRole === "CONTENT_MODERATOR" || user?.admin_role === "CONTENT_MODERATOR"
+    const isFinanceAdmin = userRoles.includes("FINANCE_ADMIN") || user?.adminRole === "FINANCE_ADMIN" || user?.admin_role === "FINANCE_ADMIN"
 
     return (
       <div className="flex flex-col h-full bg-white border-r">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthStore } from "@/store/useAuthStore";
+import { AuthService } from "@/lib/services/auth.service";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,9 +25,13 @@ export default function MyProfileLayout({ children }: { children: React.ReactNod
       ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
       : user?.username.slice(0, 2).toUpperCase() || "U";
 
-  const handleLogout = () => {
-    clearAuth();
-    router.push("/login");
+    const handleLogout = async () => {
+    try {
+      await AuthService.logout();
+    } finally {
+      clearAuth();
+      router.push("/login");
+    }
   };
 
   const navItems = [

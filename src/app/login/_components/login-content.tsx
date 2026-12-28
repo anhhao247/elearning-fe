@@ -107,10 +107,24 @@ function LoginContent() {
   const { setToken, setUser } = useAuthStore()
   const searchParams = useSearchParams()
 
-  const handleRoleBasedRedirect = (role: string) => {
-    if (role === "ADMIN") router.push("/admin")
-    else if (role === "INSTRUCTOR") router.push("/lms")
-    else router.push("/")
+  const handleRoleBasedRedirect = (userDataOrRole: any) => {
+    const ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN", "CONTENT_MODERATOR", "SUPPORT_ADMIN", "FINANCE_ADMIN"]
+    let userRoles: string[] = []
+    if (typeof userDataOrRole === "string") {
+      userRoles = [userDataOrRole]
+    } else if (userDataOrRole && typeof userDataOrRole === "object") {
+      userRoles = Array.isArray(userDataOrRole.roles) && userDataOrRole.roles.length > 0
+        ? userDataOrRole.roles
+        : (userDataOrRole.role ? [userDataOrRole.role] : [])
+    }
+
+    if (userRoles.some((r) => ADMIN_ROLES.includes(r))) {
+      router.push("/admin")
+    } else if (userRoles.includes("INSTRUCTOR")) {
+      router.push("/lms")
+    } else {
+      router.push("/")
+    }
   }
 
   useEffect(() => {
@@ -120,7 +134,7 @@ function LoginContent() {
     if (accessToken) {
       setToken(accessToken)
       api.get("/users/me", { headers: { Authorization: `Bearer ${accessToken}` } })
-        .then((res) => { setUser(res.data); toast.success("Đăng nhập Google thành công!"); handleRoleBasedRedirect(res.data.role) })
+        .then((res) => { setUser(res.data); toast.success("Đăng nhập Google thành công!"); handleRoleBasedRedirect(res.data) })
         .catch(() => toast.error("Không lấy được thông tin người dùng từ Google."))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -137,7 +151,7 @@ function LoginContent() {
         const userRes = await api.get("/users/me")
         setUser(userRes.data)
         toast.success("Đăng nhập thành công!")
-        handleRoleBasedRedirect(userRes.data.role)
+        handleRoleBasedRedirect(userRes.data)
       }
     } catch (error: any) {
       const errData = error.response?.data

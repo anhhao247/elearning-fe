@@ -4,6 +4,7 @@ import { Search, Bell, User as UserIcon, PanelLeft, ChevronDown } from "lucide-r
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/store/useAuthStore"
+import { AuthService } from "@/lib/services/auth.service"
 import { useSidebarStore } from "@/store/useSidebarStore"
 import { useRouter } from "next/navigation"
 import { NotificationBell } from "@/components/layout/notification-bell"
@@ -23,9 +24,13 @@ export function AdminNavbar() {
   const { toggleCollapse } = useSidebarStore()
   const router = useRouter()
 
-  const handleLogout = () => {
-    clearAuth()
-    router.push("/login")
+    const handleLogout = async () => {
+    try {
+      await AuthService.logout()
+    } finally {
+      clearAuth()
+      router.push("/login")
+    }
   }
 
   const userInitials = user?.firstName && user?.lastName

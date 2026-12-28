@@ -1,5 +1,7 @@
 "use client"
 
+import { useAuthStore } from "@/store/useAuthStore"
+
 import { useState } from "react"
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, Eye, Check, X } from "lucide-react"
@@ -45,6 +47,7 @@ declare module "@tanstack/react-table" {
 }
 
 const ActionCell = ({ row, table }: { row: any, table: any }) => {
+  const canManage = useAuthStore.getState().hasPermission("instructor:manage")
   const application = row.original as InstructorApplication
   const [isViewOpen, setIsViewOpen] = useState(false)
   const [isApproveOpen, setIsApproveOpen] = useState(false)
@@ -82,7 +85,7 @@ const ActionCell = ({ row, table }: { row: any, table: any }) => {
             <Eye className="mr-2 h-4 w-4" />
             Xem chi tiết
           </DropdownMenuItem>
-          {application.status === "PENDING" && (
+          {application.status === "PENDING" && canManage && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem 
@@ -267,4 +270,3 @@ export const columns: ColumnDef<InstructorApplication>[] = [
     cell: ({ row, table }) => <ActionCell row={row} table={table} />,
   },
 ]
-
