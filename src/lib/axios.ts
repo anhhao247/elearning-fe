@@ -57,7 +57,8 @@ api.interceptors.response.use(
     // Avoid retry on refresh token endpoint itself or login endpoint
     if (
       originalRequest?.url?.includes('/auth/refresh') ||
-      originalRequest?.url?.includes('/auth/login')
+      originalRequest?.url?.includes('/auth/login') ||
+      originalRequest?.url?.includes('/auth/logout')
     ) {
       return Promise.reject(error)
     }

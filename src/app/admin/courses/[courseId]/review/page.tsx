@@ -1,5 +1,7 @@
 "use client"
 
+import { PermissionGate } from "@/components/auth/permission-gate"
+
 import { useEffect, useState, use } from "react"
 import { useRouter } from "next/navigation"
 import { useAdminCourseDetail, useApproveCourse, useRejectCourse } from "@/hooks/queries/use-admin-courses"
@@ -151,21 +153,28 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
               <ChevronLeft className="w-4 h-4 mr-1" /> Quay lại
             </Button>
           </Link>
-          <Button 
-            variant="outline" 
-            className="border-rose-300 text-rose-700 hover:bg-rose-50"
-            onClick={() => setActionType("REJECT")}
-            disabled={course.approvalStatus !== "PENDING_REVIEW"}
+          <PermissionGate 
+            permission="course:approve"
+            fallback={
+              <span className="text-xs text-slate-400 italic">Chỉ xem (không có quyền duyệt)</span>
+            }
           >
-            Từ chối
-          </Button>
-          <Button 
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
-            onClick={() => setActionType("APPROVE")}
-            disabled={course.approvalStatus !== "PENDING_REVIEW"}
-          >
-            Duyệt
-          </Button>
+            <Button 
+              variant="outline" 
+              className="border-rose-300 text-rose-700 hover:bg-rose-50"
+              onClick={() => setActionType("REJECT")}
+              disabled={course.approvalStatus !== "PENDING_REVIEW"}
+            >
+              Từ chối
+            </Button>
+            <Button 
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              onClick={() => setActionType("APPROVE")}
+              disabled={course.approvalStatus !== "PENDING_REVIEW"}
+            >
+              Duyệt
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
